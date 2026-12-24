@@ -1,0 +1,43 @@
+
+name: Moyna Auto Update
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-moyna:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Moyna Playlist
+        run: |
+          curl -fL \
+          "https://raw.githubusercontent.com/evasoha/a/refs/heads/main/moyna.m3u" \
+          -o moyna.m3u
+
+      - name: Check Playlist
+        run: |
+          test -s moyna.m3u
+          head -n 1 moyna.m3u
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+
+          git add moyna.m3u
+
+          if git diff --cached --quiet; then
+            echo "No changes found"
+          else
+            git commit -m "Auto Update Moyna Playlist"
+            git push
+          fi
